@@ -20,6 +20,7 @@ Help players find text adventures that use the Universal Adventure Interface. An
 
 ## Updates
 
+- Take a Lantern checks for changes daily on Turn Zero and emails the owner when it finds any. The check must leave GitHub and published games unchanged. A maintainer starts the catalog refresh manually and reviews the result.
 - `"release": "latest"` follows the most recently published full GitHub release containing the package. Ignore drafts, releases marked as prereleases and releases for other packages. A publisher can fix a game with a new release without editing the catalog.
 - A fixed reference names the exact GitHub release, archive and SHA-256 checksum. Leave it unchanged until the reference is edited.
 - Resolve releases when refreshing the catalog. Record exact references in `resolved-catalog.json` and generate `index.json` from the same verified archives. Browsing and starting a game do not trigger a search for a new version.

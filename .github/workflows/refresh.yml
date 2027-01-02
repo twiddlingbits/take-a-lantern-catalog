@@ -1,7 +1,5 @@
 name: Refresh game releases
 on:
-  schedule:
-    - cron: '21 6 * * *'
   workflow_dispatch:
 
 permissions:

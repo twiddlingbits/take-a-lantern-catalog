@@ -64,9 +64,9 @@ If you request hosting on Take a Lantern, include nonexclusive, royalty-free per
 | `asset` | For a pin only, the exact filename of the attached `.tgz` archive. |
 | `sha256` | For a pin only, the archive’s SHA-256 checksum in 64 lowercase hexadecimal characters. |
 
-The daily refresh finds the most recently published full release with a matching `<package-name>-<version>.tgz` attachment. It skips drafts, prereleases and unrelated packages in the same repository. The release must have exactly one matching archive with a GitHub SHA-256 digest.
+For `"latest"`, a catalog refresh finds the most recently published full release with a matching `<package-name>-<version>.tgz` attachment. It skips drafts, prereleases and unrelated packages in the same repository. The release must have exactly one matching archive with a GitHub SHA-256 digest.
 
-To update a game tracked by `"latest"`, publish a new package version. The refresh proposes the update without changing `catalog.json`.
+To update a game tracked by `"latest"`, publish a new package version. The next [catalog refresh](#refresh-the-catalog) picks it up without changing `catalog.json`.
 
 ### Pin one release
 
@@ -149,7 +149,11 @@ Use Node.js 24 or later and Python 3 in a trusted catalog checkout. Run `node sc
 For Classic and Thinking games, run `node scripts/validate-publisher.mjs ../your-game ../extracted/package` to compare the source with a verified extraction of the archive. Omit the last path to check just the source. The validator checks the listing, entry, cover, media references and file hashes. Publishers test playability and fix game issues.
 
 ### Refresh the catalog
-Run `node scripts/refresh.mjs ../refresh` with a new output folder outside the repository. The command downloads packages to `../refresh/archives/` and writes two files.
+Every day at 06:21 UTC, Take a Lantern runs a check on Turn Zero for new game releases, catalog changes and activity on open pull requests and issues. It emails the owner when something changes. The check leaves GitHub and the published games unchanged.
+
+To propose an update on GitHub, open **Actions → Refresh game releases → Run workflow** and select `main`. The [workflow](.github/workflows/refresh.yml) needs permission to open pull requests. Review changed listings and approvals before merging.
+
+To refresh locally, run `node scripts/refresh.mjs ../refresh` with a new output folder outside the repository. The command downloads packages to `../refresh/archives/` and writes two files.
 - `resolved-catalog.json` records exact releases and checksums.
 - `index.json` lets players search without downloading games. It groups editions by engine under Thinking, Classic or Original, preserving package and listing order within each group.
 
@@ -159,4 +163,3 @@ The first refresh omits download and website links. To rebuild the index from ve
 - Append `--hosted=dragon/thinking` for a verified website link, using the actual game ID and edition. Hosts independently decide which engines to run.
 - Check the result with a clean UAI installation. Commit the reviewed index as `index.json` alongside `resolved-catalog.json`. Keep the archives outside Git.
 - For later updates, run `node scripts/refresh.mjs ../next-refresh --previous=index.json`. Download approvals require the same publisher, package and checksum. Website links carry forward only when the publisher, package, game key, public edition and engine still match.
-- The [daily workflow](.github/workflows/refresh.yml) needs permission to open pull requests. Review changed listings and approvals before merging.
